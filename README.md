@@ -6,7 +6,7 @@ Windows registry packs for security, privacy, performance, networking, and shell
 **Import:** right-click -> *Merge*, or `reg import <file.reg>` (elevated for HKLM)
 
 > Review before applying. Many keys harden or lock down the system.  
-> Large dumps (`Immunity`, `Firewall`, `Certificates`, `AdBlock-Routes-Full`) can take time to import.
+> Large dumps (`Immunity`, `IPSec`, `Firewall`) can take time to import.
 
 ---
 
@@ -14,21 +14,17 @@ Windows registry packs for security, privacy, performance, networking, and shell
 
 | File | Purpose |
 |------|---------|
-| **Policies.reg** | Machine policy templates, Software Restriction Policy, device-install denials, SmartScreen / RDP / WinRM policy |
+| **HKLM.reg** | Machine baseline: policies, LSA/SAM, ASR rules, TLS, SMB, Defender, privacy, shell entries (915 values). Same settings as the Policies GPO, as a `.reg`. |
+| **HKCU.reg** | Per-user baseline: Explorer, privacy, clipboard, GameDVR, browser user policies (404 values) |
+| **Restrictions.reg** | Machine policy restrictions under `Software\Policies\Microsoft` |
 | **Performance.reg** | Desktop snappiness, explorer UX, Game Mode, GPU/app power profiles |
-| **Privacy.reg** | Telemetry & history cleanup, consent store, advertising ID, recycle-bin policy |
-| **Security.reg** | LSA/SAM, ASR rules, TLS, worm surface reduction, single-user hardening, UAC COM approval |
 | **Network.reg** | SCHANNEL/cipher hardening, DNS-over-HTTPS (DoH) policy |
 | **Browsers.reg** | Chrome / Edge / Brave / Firefox / Arc enterprise policies |
 | **UI.reg** | Shell cosmetics, context menus, desktop presentation |
-| **Services.reg** | Service host / service configuration dump |
+| **Services.reg** | Start types for 94 services; remote-access services disabled, matching Gnyida |
 | **Cleanup.reg** | Remove noisy app-event schemes and leftover shell classes |
 | **Firewall.reg** | Windows Firewall policy + Base Filtering Engine (BFE) dump |
 | **IPSec.reg** | IPSec filters and local policy objects |
-| **Certificates.reg** | Disallowed / untrusted certificate store entries |
-| **AdBlock-PAC.reg** | PAC `AutoConfigURL` for ad blocking |
-| **AdBlock-Routes.reg** | Lite persistent blackhole routes for ad/tracker IPs |
-| **AdBlock-Routes-Full.reg** | Full route blocklist (large) |
 | **GeoBlock-PAC.reg** | Optional PAC for geo restriction bypass |
 | **Immunity.reg** | Bulk Zone.Identifier / MOTW immunity entries (very large) |
 
@@ -36,16 +32,16 @@ Windows registry packs for security, privacy, performance, networking, and shell
 
 ## Suggested apply order
 
-1. `Policies.reg` -> `Security.reg` -> `Privacy.reg`
+1. `HKLM.reg` -> `HKCU.reg` -> `Restrictions.reg`
 2. `Network.reg` -> `Firewall.reg` -> `IPSec.reg` (optional)
 3. `Browsers.reg`
 4. `Performance.reg` -> `UI.reg` -> `Services.reg` -> `Cleanup.reg`
-5. Optional: `Certificates.reg`, ad-block packs, `Immunity.reg`
+5. Optional: `GeoBlock-PAC.reg`, `Immunity.reg`
 
 ### Conflicts to note
 
-- **AdBlock-PAC.reg** and **GeoBlock-PAC.reg** both set `AutoConfigURL` - use one, not both.
-- **Security.reg** merges several former hardening packs; later sections override earlier ones for the same value.
+- **GeoBlock-PAC.reg** sets `AutoConfigURL`; do not combine it with another PAC file.
+- **HKLM.reg** and **HKCU.reg** are the same files GSecurity ships. If the Policies GPO is installed, Group Policy enforces the same values anyway.
 
 ---
 
@@ -53,10 +49,8 @@ Windows registry packs for security, privacy, performance, networking, and shell
 
 | Category file | Former files |
 |---------------|--------------|
-| Policies | `MachinePolicy`, `Restrictions`, `DevB`, `Tweaks` |
+| HKLM / HKCU | `Policies`, `Security`, `Privacy`, `GSecurity`, the Policies GPO, and the earlier full hive exports (`HKLM`, `HKCU`, `HKU`) |
 | Performance | `Perf`, `Games` |
-| Privacy | `Privacy`, `DisableTrash`, `UserPolicy` |
-| Security | `GEDR_Hardening_Registry`, `GShield`, `GSecurityLite`, `GSecurity`, `single_user_hardening`, `Worms`, `Worms Doors Cleaner`, `COM Auto Approval`, `COMList` |
 | Network | `Network`, `DoT` |
 | Browsers | `Browsers`, `Brave` |
 | UI | `Sminkica` |
@@ -64,11 +58,7 @@ Windows registry packs for security, privacy, performance, networking, and shell
 | Cleanup | `JetCleanup` |
 | Firewall | `Firewall`, `BFE` |
 | IPSec | `IPSec`, `IPSecPolicy` |
-| Certificates | `Certs` |
-| AdBlock-PAC | `BlockAds` |
-| AdBlock-Routes | `PiholeLite` |
-| AdBlock-Routes-Full | `Pihole` |
 | GeoBlock-PAC | `GeoBlockBypass` |
 | Immunity | *(unchanged)* |
 
-Each merged file keeps section comments with the original source name for traceability.
+Removed in this revision: `Certificates`, `GodsProtection`, `Merged`, `Policies`, `Privacy`, `Security`, `GSecurity`, `HKU`, `SimpleSystemTweaker`, `UWT`, `W10Privacy`, `WinaeroTweaker`, `Windows 10 Recommended Enhanced`, `WiseGameBooster`. They remain in the repository history.
