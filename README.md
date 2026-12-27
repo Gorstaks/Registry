@@ -1,14 +1,8 @@
-# Registry
+# Windows registry packs
 
-Windows registry packs for security, privacy, performance, networking, and shell UX.
+These files change Windows security, networking, services and desktop behavior. Pick the setting you need and inspect that file. Importing the whole collection can disable services, restrict script execution or interrupt network access.
 
-**Author:** Gorstak  
-**Import:** right-click -> *Merge*, or `reg import <file.reg>` (elevated for HKLM)
-
-> Review before applying. Many keys harden or lock down the system.  
-> Large dumps (`Immunity`, `IPSec`, `Firewall`) can take time to import.
-
----
+Save the affected keys and make a recovery plan first. Merging a registry file writes values immediately. Deleting the downloaded file afterward does not undo them. Machine-wide keys usually require administrator rights.
 
 ## Layout
 
@@ -62,3 +56,9 @@ Windows registry packs for security, privacy, performance, networking, and shell
 | Immunity | *(unchanged)* |
 
 Removed in this revision: `Certificates`, `GodsProtection`, `Merged`, `Policies`, `Privacy`, `Security`, `GSecurity`, `HKU`, `SimpleSystemTweaker`, `UWT`, `W10Privacy`, `WinaeroTweaker`, `Windows 10 Recommended Enhanced`, `WiseGameBooster`. They remain in the repository history.
+
+## Legal disclaimer
+
+Importing a registry file can overwrite settings immediately and may prevent applications or Windows from starting. Inspect the changes and back up the affected keys and system first.
+
+This project is provided as is. To the extent permitted by law, the authors and contributors disclaim warranties and liability for harm arising from its use. This notice does not change any applicable license or limit rights that the law protects.
